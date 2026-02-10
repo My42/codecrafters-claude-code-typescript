@@ -21,6 +21,10 @@ async function main() {
   const response = await client.chat.completions.create({
     model: "anthropic/claude-haiku-4.5",
     messages: [{ role: "user", content: prompt }],
+    tools: [{t
+      type: "function",
+      function: {name: "read", }
+    }]
   });
 
   if (!response.choices || response.choices.length === 0) {
