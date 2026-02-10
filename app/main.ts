@@ -1,4 +1,27 @@
 import OpenAI from "openai";
+import { readFileSync } from "fs";
+
+import type { ChatCompletionMessageToolCall, ChatCompletionMessageFunctionToolCall } from "openai/resources";
+
+const TOOLS: Record<string, Function> = {
+  "Read": (args: { "filePath": string }) => {
+    return readFileSync(args["filePath"], "utf-8");
+  }
+}
+
+function exec_tools(tool_calls: ChatCompletionMessageToolCall[]) {
+  for (const calls of tool_calls) {
+    const { type } = calls
+
+    if (type === 'function') {
+      const { name, arguments: args } = calls.function
+
+      const output = TOOLS[name]?.(JSON.parse(args))
+      console.log(output)
+    }
+  }
+
+}
 
 async function main() {
   const [, , flag, prompt] = process.argv;
@@ -23,19 +46,19 @@ async function main() {
     messages: [{ role: "user", content: prompt }],
     tools: [
       {
-        "type": "function",
-        "function": {
-          "name": "Read",
-          "description": "Read and return the contents of a file",
-          "parameters": {
-            "type": "object",
-            "properties": {
-              "file_path": {
-                "type": "string",
-                "description": "The path to the file to read"
+        type: "function",
+        function: {
+          name: "Read",
+          description: "Read and return the contents of a file",
+          parameters: {
+            type: "object",
+            properties: {
+              filePath: {
+                type: "string",
+                description: "The path to the file to read"
               }
             },
-            "required": ["file_path"]
+            required: ["filePath"]
           }
         }
       }
@@ -50,7 +73,12 @@ async function main() {
   console.error("Logs from your program will appear here!");
 
   // TODO: Uncomment the lines below to pass the first stage
-  console.log(response.choices[0].message.content);
+  const { content, tool_calls } = response.choices[0].message
+  console.log(content);
+
+  if (tool_calls) {
+    console.log(exec_tools(tool_calls))
+  }
 }
 
 main();
