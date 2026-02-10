@@ -77,7 +77,7 @@ async function main() {
   // console.log(content);
 
   if (tool_calls) {
-    console.log(exec_tools(tool_calls))
+    exec_tools(tool_calls)
   }
 }
 
