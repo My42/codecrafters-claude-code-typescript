@@ -74,7 +74,10 @@ async function main() {
 
   // TODO: Uncomment the lines below to pass the first stage
   const { content, tool_calls } = response.choices[0].message
-  console.log(content);
+
+  if (content) {
+    console.log(content);
+  }
 
   if (tool_calls) {
     exec_tools(tool_calls)
