@@ -86,6 +86,8 @@ async function main() {
     // TODO: Uncomment the lines below to pass the first stage
     const { content, tool_calls } = response.choices[0].message
 
+    console.error("CONTENT =", content)
+
     if (content) {
       console.log(content);
     }
