@@ -106,7 +106,7 @@ async function main() {
     }
   }
 
-  console.error("Aaaaaaaah", messages)
+  console.error("Aaaaaaaah", JSON.stringify(messages))
 }
 
 main();
