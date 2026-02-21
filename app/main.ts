@@ -84,16 +84,15 @@ async function main() {
     }
 
     // You can use print statements as follows for debugging, they'll be visible when running tests.
-    console.error("Logs from your program will appear here!");
+    // console.error("Logs from your program will appear here!");
 
-    // TODO: Uncomment the lines below to pass the first stage
     const { content, tool_calls } = response.choices[0].message
 
     messages.push({"role": "assistant", content})
 
-    if (content) {
-      console.log(content);
-    }
+    // if (content) {
+    //   console.log(content);
+    // }
 
     if (tool_calls) {
       const tool_msg = exec_tools(tool_calls);
