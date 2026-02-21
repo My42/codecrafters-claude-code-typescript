@@ -1,11 +1,15 @@
 import OpenAI from "openai";
-import { readFileSync } from "fs";
+import { readFileSync, writeFileSync } from "fs";
 
-import type { ChatCompletionMessageToolCall, ChatCompletionMessageFunctionToolCall, ChatCompletionMessageParam, ChatCompletionToolMessageParam } from "openai/resources";
+import type { ChatCompletionMessageToolCall, ChatCompletionMessageFunctionToolCall, ChatCompletionMessageParam, ChatCompletionToolMessageParam, ChatCompletionTool } from "openai/resources";
 
 const TOOLS: Record<string, Function> = {
   "Read": (args: { "filePath": string }) => {
     return readFileSync(args["filePath"], "utf-8");
+  },
+  "Write": (args: { "filePath": string, "content": string }) => {
+    writeFileSync(args["filePath"], args["content"]);
+    return "File written successfully";
   }
 }
 
@@ -51,7 +55,7 @@ async function main() {
   });
 
   const messages: ChatCompletionMessageParam[] = [{ role: "user", content: prompt }]
-  const tools = [
+  const tools: ChatCompletionTool[] = [
         {
           type: "function",
           function: {
@@ -66,6 +70,27 @@ async function main() {
                 }
               },
               required: ["filePath"]
+            }
+          }
+        },
+        {
+          type: "function",
+          function: {
+            name: "Write",
+            description: "Write content to a file, creating it if it doesn't exist or overwriting if it does",
+            parameters: {
+              type: "object",
+              properties: {
+                filePath: {
+                  type: "string",
+                  description: "The path to the file to write"
+                },
+                content: {
+                  type: "string",
+                  description: "The content to write to the file"
+                }
+              },
+              required: ["filePath", "content"]
             }
           }
         }
@@ -98,7 +123,7 @@ async function main() {
       messages.push(...tool_msg)  
     } else {
       is_finished = true
-      console.log("--->", content)
+      console.log(content)
     }
   }
 }
