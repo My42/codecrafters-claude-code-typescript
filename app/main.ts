@@ -27,7 +27,7 @@ function exec_tools(tool_calls: ChatCompletionMessageToolCall[]): ChatCompletion
     }
   }
 
-  console.error("Tool messages", msg)
+  // console.error("Tool messages", msg)
 
   return msg
 }
@@ -98,7 +98,7 @@ async function main() {
       messages.push(...tool_msg)  
     } else {
       is_finished = true
-      console.log(content)
+      console.log("--->", content)
     }
   }
 }
