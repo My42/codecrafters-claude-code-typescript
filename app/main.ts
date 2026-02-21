@@ -1,7 +1,7 @@
 import OpenAI from "openai";
 import { readFileSync } from "fs";
 
-import type { ChatCompletionMessageToolCall, ChatCompletionMessageFunctionToolCall, ChatCompletionMessageParam } from "openai/resources";
+import type { ChatCompletionMessageToolCall, ChatCompletionMessageFunctionToolCall, ChatCompletionMessageParam, ChatCompletionToolMessageParam } from "openai/resources";
 
 const TOOLS: Record<string, Function> = {
   "Read": (args: { "filePath": string }) => {
@@ -11,20 +11,23 @@ const TOOLS: Record<string, Function> = {
 
 function exec_tools(tool_calls: ChatCompletionMessageToolCall[]): boolean {
   let has_one_tool_call = false
+  const msg: ChatCompletionToolMessageParam[] = []
 
   for (const calls of tool_calls) {
-    const { type } = calls
+    const { type, id } = calls
 
     if (type === 'function') {
       const { name, arguments: args } = calls.function
 
       if (TOOLS[name]) {
         const output = TOOLS[name]?.(JSON.parse(args))
-        console.log(output)
+        msg.push({content: output, role: 'tool', tool_call_id: id})
         has_one_tool_call = true
       }
     }
   }
+
+  console.error("Tool messages", msg)
 
   return has_one_tool_call
 }
@@ -86,14 +89,14 @@ async function main() {
     // TODO: Uncomment the lines below to pass the first stage
     const { content, tool_calls } = response.choices[0].message
 
-    console.error("CONTENT =", content)
+    messages.push({"role": "assistant", content})
 
     if (content) {
       console.log(content);
     }
 
     if (tool_calls) {
-      exec_tools(tool_calls);
+      const tool_msg = exec_tools(tool_calls);
     } else {
       is_finished = true
     }
