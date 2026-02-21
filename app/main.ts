@@ -100,6 +100,7 @@ async function main() {
 
   while (is_finished === false) {
     console.error("WHILE")
+    console.error("NEW MESSAGE =", JSON.stringify(messages))
     const response = await client.chat.completions.create({
       model: "anthropic/claude-haiku-4.5",
       messages,
@@ -125,7 +126,6 @@ async function main() {
       is_finished = true
       console.log(content)
     }
-    console.error("NEW MESSAGE =", JSON.stringify(messages))
   }
 }
 
