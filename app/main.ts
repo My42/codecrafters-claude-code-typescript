@@ -90,7 +90,7 @@ async function main() {
 
     const { content, tool_calls } = response.choices[0].message
 
-    messages.push({"role": "assistant", content})
+    messages.push({"role": "assistant", content, tool_calls})
 
     if (content) {
       console.error("content =", content);
