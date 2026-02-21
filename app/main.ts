@@ -102,7 +102,7 @@ async function main() {
     } else {
       is_finished = true
       console.error("---->", messages)
-      console.log(messages)
+      console.log(content)
     }
   }
 
