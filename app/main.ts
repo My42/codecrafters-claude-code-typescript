@@ -1,5 +1,6 @@
 import OpenAI from "openai";
 import { readFileSync, writeFileSync } from "fs";
+import { execSync } from "child_process";
 
 import type { ChatCompletionMessageToolCall, ChatCompletionMessageFunctionToolCall, ChatCompletionMessageParam, ChatCompletionToolMessageParam, ChatCompletionTool } from "openai/resources";
 
@@ -10,6 +11,9 @@ const TOOLS: Record<string, Function> = {
   "Write": (args: { "filePath": string, "content": string }) => {
     writeFileSync(args["filePath"], args["content"]);
     return "File written successfully";
+  },
+  "Bash": (args: { "command": string }) => {
+    return execSync(args["command"], { encoding: "utf-8" });
   }
 }
 
@@ -91,6 +95,23 @@ async function main() {
                 }
               },
               required: ["filePath", "content"]
+            }
+          }
+        },
+        {
+          type: "function",
+          function: {
+            name: "Bash",
+            description: "Run a shell command and return its output",
+            parameters: {
+              type: "object",
+              properties: {
+                command: {
+                  type: "string",
+                  description: "The shell command to execute"
+                }
+              },
+              required: ["command"]
             }
           }
         }
