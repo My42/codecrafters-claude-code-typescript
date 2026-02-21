@@ -51,15 +51,7 @@ async function main() {
   });
 
   const messages: ChatCompletionMessageParam[] = [{ role: "user", content: prompt }]
-
-  let is_finished = false
-
-  while (is_finished === false) {
-    console.error("WHILE")
-    const response = await client.chat.completions.create({
-      model: "anthropic/claude-haiku-4.5",
-      messages,
-      tools: [
+  const tools = [
         {
           type: "function",
           function: {
@@ -78,6 +70,15 @@ async function main() {
           }
         }
       ]
+
+  let is_finished = false
+
+  while (is_finished === false) {
+    console.error("WHILE")
+    const response = await client.chat.completions.create({
+      model: "anthropic/claude-haiku-4.5",
+      messages,
+      tools,
     });
 
     if (!response.choices || response.choices.length === 0) {
