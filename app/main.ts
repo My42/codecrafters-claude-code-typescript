@@ -55,6 +55,7 @@ async function main() {
   let is_finished = false
 
   while (is_finished === false) {
+    console.error("WHILE")
     const response = await client.chat.completions.create({
       model: "anthropic/claude-haiku-4.5",
       messages,
