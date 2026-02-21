@@ -91,9 +91,9 @@ async function main() {
 
     messages.push({"role": "assistant", content})
 
-    // if (content) {
-    //   console.log(content);
-    // }
+    if (content) {
+      console.error("content =", content);
+    }
 
     if (tool_calls) {
       const tool_msg = exec_tools(tool_calls);
