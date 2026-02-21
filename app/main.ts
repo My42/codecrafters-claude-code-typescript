@@ -1,7 +1,7 @@
 import OpenAI from "openai";
 import { readFileSync } from "fs";
 
-import type { ChatCompletionMessageToolCall, ChatCompletionMessageFunctionToolCall } from "openai/resources";
+import type { ChatCompletionMessageToolCall, ChatCompletionMessageFunctionToolCall, ChatCompletionMessageParam } from "openai/resources";
 
 const TOOLS: Record<string, Function> = {
   "Read": (args: { "filePath": string }) => {
@@ -9,18 +9,24 @@ const TOOLS: Record<string, Function> = {
   }
 }
 
-function exec_tools(tool_calls: ChatCompletionMessageToolCall[]) {
+function exec_tools(tool_calls: ChatCompletionMessageToolCall[]): boolean {
+  let has_one_tool_call = false
+
   for (const calls of tool_calls) {
     const { type } = calls
 
     if (type === 'function') {
       const { name, arguments: args } = calls.function
 
-      const output = TOOLS[name]?.(JSON.parse(args))
-      console.log(output)
+      if (TOOLS[name]) {
+        const output = TOOLS[name]?.(JSON.parse(args))
+        console.log(output)
+        has_one_tool_call = true
+      }
     }
   }
 
+  return has_one_tool_call
 }
 
 async function main() {
@@ -41,46 +47,54 @@ async function main() {
     baseURL: baseURL,
   });
 
-  const response = await client.chat.completions.create({
-    model: "anthropic/claude-haiku-4.5",
-    messages: [{ role: "user", content: prompt }],
-    tools: [
-      {
-        type: "function",
-        function: {
-          name: "Read",
-          description: "Read and return the contents of a file",
-          parameters: {
-            type: "object",
-            properties: {
-              filePath: {
-                type: "string",
-                description: "The path to the file to read"
-              }
-            },
-            required: ["filePath"]
+  const messages: ChatCompletionMessageParam[] = [{ role: "user", content: prompt }]
+
+  let is_finished = false
+
+  while (is_finished === false) {
+    const response = await client.chat.completions.create({
+      model: "anthropic/claude-haiku-4.5",
+      messages,
+      tools: [
+        {
+          type: "function",
+          function: {
+            name: "Read",
+            description: "Read and return the contents of a file",
+            parameters: {
+              type: "object",
+              properties: {
+                filePath: {
+                  type: "string",
+                  description: "The path to the file to read"
+                }
+              },
+              required: ["filePath"]
+            }
           }
         }
-      }
-    ]
-  });
+      ]
+    });
 
-  if (!response.choices || response.choices.length === 0) {
-    throw new Error("no choices in response");
-  }
+    if (!response.choices || response.choices.length === 0) {
+      throw new Error("no choices in response");
+    }
 
-  // You can use print statements as follows for debugging, they'll be visible when running tests.
-  console.error("Logs from your program will appear here!");
+    // You can use print statements as follows for debugging, they'll be visible when running tests.
+    console.error("Logs from your program will appear here!");
 
-  // TODO: Uncomment the lines below to pass the first stage
-  const { content, tool_calls } = response.choices[0].message
+    // TODO: Uncomment the lines below to pass the first stage
+    const { content, tool_calls } = response.choices[0].message
 
-  if (content) {
-    console.log(content);
-  }
+    if (content) {
+      console.log(content);
+    }
 
-  if (tool_calls) {
-    exec_tools(tool_calls)
+    if (tool_calls) {
+      exec_tools(tool_calls);
+    }
+
+
   }
 }
 
