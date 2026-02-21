@@ -92,9 +92,9 @@ async function main() {
 
     if (tool_calls) {
       exec_tools(tool_calls);
+    } else {
+      is_finished = true
     }
-
-
   }
 }
 
