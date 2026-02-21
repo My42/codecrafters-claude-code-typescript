@@ -99,6 +99,7 @@ async function main() {
       messages.push(...tool_msg)
     } else {
       is_finished = true
+      console.error("---->", messages)
       console.log(messages)
     }
   }
