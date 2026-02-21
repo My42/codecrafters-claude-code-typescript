@@ -9,7 +9,7 @@ const TOOLS: Record<string, Function> = {
   }
 }
 
-function exec_tools(tool_calls: ChatCompletionMessageToolCall[]): boolean {
+function exec_tools(tool_calls: ChatCompletionMessageToolCall[]): ChatCompletionToolMessageParam[] {
   let has_one_tool_call = false
   const msg: ChatCompletionToolMessageParam[] = []
 
@@ -29,7 +29,7 @@ function exec_tools(tool_calls: ChatCompletionMessageToolCall[]): boolean {
 
   console.error("Tool messages", msg)
 
-  return has_one_tool_call
+  return msg
 }
 
 async function main() {
@@ -97,6 +97,7 @@ async function main() {
 
     if (tool_calls) {
       const tool_msg = exec_tools(tool_calls);
+      messages.push(...tool_msg)
     } else {
       is_finished = true
     }
