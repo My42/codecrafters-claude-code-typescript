@@ -98,7 +98,7 @@ async function main() {
 
     if (tool_calls) {
       const tool_msg = exec_tools(tool_calls);
-      messages.push(...tool_msg)
+      messages.push(...tool_msg)  
     } else {
       is_finished = true
       // console.error("---->", messages)
