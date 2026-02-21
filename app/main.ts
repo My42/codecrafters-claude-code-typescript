@@ -89,24 +89,18 @@ async function main() {
     // console.error("Logs from your program will appear here!");
 
     const { content, tool_calls } = response.choices[0].message
+    console.error("NEW MESSAGE =", JSON.stringify({ content, tool_calls }))
 
     messages.push({"role": "assistant", content, tool_calls})
-
-    if (content) {
-      console.error("content =", content);
-    }
 
     if (tool_calls) {
       const tool_msg = exec_tools(tool_calls);
       messages.push(...tool_msg)  
     } else {
       is_finished = true
-      // console.error("---->", messages)
       console.log(content)
     }
   }
-
-  console.error("Aaaaaaaah", JSON.stringify(messages))
 }
 
 main();
