@@ -103,6 +103,8 @@ async function main() {
       console.log(messages)
     }
   }
+
+  console.error("Aaaaaaaah")
 }
 
 main();
