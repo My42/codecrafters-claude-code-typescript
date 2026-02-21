@@ -114,7 +114,7 @@ async function main() {
     // console.error("Logs from your program will appear here!");
 
     const { content, tool_calls } = response.choices[0].message
-    console.error("NEW MESSAGE =", JSON.stringify({ content, tool_calls }))
+    console.error("NEW MESSAGE =", JSON.stringify({"current": messages, "new": { content, tool_calls }}))
 
     messages.push({"role": "assistant", content, tool_calls})
 
