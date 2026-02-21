@@ -101,12 +101,12 @@ async function main() {
       messages.push(...tool_msg)
     } else {
       is_finished = true
-      console.error("---->", messages)
+      // console.error("---->", messages)
       console.log(content)
     }
   }
 
-  console.error("Aaaaaaaah")
+  console.error("Aaaaaaaah", messages)
 }
 
 main();
